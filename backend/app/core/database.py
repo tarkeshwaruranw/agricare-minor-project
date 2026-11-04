@@ -1,16 +1,13 @@
-import os
-
+﻿import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 import psycopg
 
-
-# Find backend directory
 BASE_DIR = Path(__file__).resolve().parents[2]
-
-# Load environment variables
 load_dotenv(BASE_DIR / ".env")
 
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
@@ -22,10 +19,14 @@ DB_CONFIG = {
 
 
 def get_connection():
+    # Hosted PostgreSQL, such as Neon
+    if DATABASE_URL:
+        return psycopg.connect(DATABASE_URL)
 
+    # Local PostgreSQL fallback
     if not DB_CONFIG["password"]:
         raise RuntimeError(
-            "DB_PASSWORD is missing from backend/.env"
+            "Set DATABASE_URL or DB_PASSWORD in the environment."
         )
 
     return psycopg.connect(**DB_CONFIG)
