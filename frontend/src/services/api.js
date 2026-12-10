@@ -3,47 +3,44 @@ const API_BASE_URL =
 
 export const predictPlantDisease = async (file) => {
   const formData = new FormData();
-
   formData.append("file", file);
 
-  const response = await fetch(
-    `${API_BASE_URL}/api/predict`,
-    {
-      method: "POST",
-      body: formData,
-    }
-  );
+  const response = await fetch(`${API_BASE_URL}/api/predict`, {
+    method: "POST",
+    body: formData,
+  });
 
   let data;
-
   try {
     data = await response.json();
   } catch {
-    throw new Error("Unable to read the server response.");
+    throw new Error("Server se response read nahi ho paya.");
   }
 
   if (!response.ok) {
-    throw new Error(
-      data.detail || "Plant disease prediction failed."
-    );
+    throw new Error(data.detail || "Plant disease prediction fail ho gaya.");
   }
 
   return data;
 };
 
-
-export const getRecentScans = async (limit = 5) => {
+export const getRecentScans = async (limit = 10) => {
   const response = await fetch(
     `${API_BASE_URL}/api/scans/recent?limit=${limit}`
   );
 
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data.detail || "Unable to retrieve scan history."
-    );
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Scan history read nahi ho payi.");
   }
 
-  return data;
+  if (!response.ok) {
+    throw new Error(data.detail || "Scan history load nahi ho payi.");
+  }
+
+  // Backend array bheje ya { scans: [...] } object, dono handle honge
+  if (Array.isArray(data)) return data;
+  return data.scans || data.items || [];
 };
