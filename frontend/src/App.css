@@ -290,3 +290,41 @@ a {
   border-top: 1px solid #d0d7de;
   background-color: #ffffff;
 }
+
+/* Explainable AI (Grad-CAM) */
+.xai-section {
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid #eeeeee;
+}
+
+.xai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.xai-card {
+  border: 1px solid #d0d7de;
+  background-color: #fafafa;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.xai-card .label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 8px;
+}
+
+.xai-img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border: 1px solid #cccccc;
+  background-color: #ffffff;
+  display: block;
+}

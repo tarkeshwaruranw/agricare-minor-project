@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from app.services.gradcam import generate_gradcam_base64
 
 import torch
 import torch.nn as nn
@@ -161,6 +162,7 @@ def predict_image(image: Image.Image):
         })
 
     best = top_predictions[0]
+    top1_idx = indices[0][0].item()
 
     top_score = best["score"]
 
@@ -177,6 +179,13 @@ def predict_image(image: Image.Image):
     if margin < REVIEW_MARGIN_THRESHOLD:
         review_reasons.append("Close competing predictions")
 
+    gradcam_image = generate_gradcam_base64(
+        model=model,
+        input_tensor=input_tensor,
+        original_image=image,
+        target_class_idx=top1_idx
+    )
+
     return {
         "success": True,
         "predicted_class": best["class_name"],
@@ -187,5 +196,6 @@ def predict_image(image: Image.Image):
         "score_type": "softmax percentage, not calibrated diagnostic confidence",
         "review_required": len(review_reasons) > 0,
         "review_reasons": review_reasons,
-        "top_predictions": top_predictions
+        "top_predictions": top_predictions,
+        "gradcam_image": gradcam_image
     }

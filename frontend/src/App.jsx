@@ -97,9 +97,7 @@ function App() {
         <div className="nav-inner">
           <div>
             <h1 className="site-title">AgriCare</h1>
-            <p className="site-subtitle">
-              Plant Leaf Disease Detection System
-            </p>
+            <p className="site-subtitle">Plant Leaf Disease Detection System</p>
           </div>
           <nav className="nav-links">
             <button
@@ -192,6 +190,40 @@ function App() {
                     <strong>{result.model_score}%</strong>
                   </div>
                 </div>
+
+                {/* Explainable AI: Original vs Grad-CAM Heatmap */}
+                {result.gradcam_image && (
+                  <div className="xai-section">
+                    <h3>Explainable AI (Grad-CAM Visualization)</h3>
+                    <p className="muted-text">
+                      Red aur yellow areas dikhate hain ki model ne disease
+                      predict karte waqt patte ke kis hisse par sabse zyada
+                      focus kiya.
+                    </p>
+                    <div className="xai-grid">
+                      {previewUrl && (
+                        <div className="xai-card">
+                          <span className="label">Uploaded Leaf Image</span>
+                          <img
+                            src={previewUrl}
+                            alt="Original uploaded leaf"
+                            className="xai-img"
+                          />
+                        </div>
+                      )}
+                      <div className="xai-card">
+                        <span className="label">
+                          Model Attention Heatmap (Grad-CAM)
+                        </span>
+                        <img
+                          src={result.gradcam_image}
+                          alt="Grad-CAM attention heatmap"
+                          className="xai-img"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {result.score_type && (
                   <p className="small-note">Note: {result.score_type}</p>
@@ -367,7 +399,9 @@ function App() {
                         <td>{scan.status}</td>
                         <td>{scan.model_score}%</td>
                         <td>{scan.review_required ? "Yes" : "No"}</td>
-                        <td>{formatDate(scan.created_at || scan.scanned_at)}</td>
+                        <td>
+                          {formatDate(scan.created_at || scan.scanned_at)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
