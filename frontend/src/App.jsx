@@ -5,14 +5,12 @@ import "./App.css";
 function App() {
   const [activeTab, setActiveTab] = useState("detect");
 
-  // Upload & prediction states
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
 
-  // Recent scans states
   const [scans, setScans] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
@@ -24,7 +22,7 @@ function App() {
       const data = await getRecentScans(10);
       setScans(data);
     } catch (err) {
-      setHistoryError(err.message || "History load nahi ho payi.");
+      setHistoryError(err.message || "Failed to load scan history.");
     } finally {
       setHistoryLoading(false);
     }
@@ -48,7 +46,7 @@ function App() {
     }
 
     if (!file.type.startsWith("image/")) {
-      setError("Please sirf image file (JPG, PNG, WEBP) select karein.");
+      setError("Please select a valid image file (JPG, PNG, WEBP).");
       return;
     }
 
@@ -59,7 +57,7 @@ function App() {
   const handleAnalyze = async (e) => {
     e.preventDefault();
     if (!selectedFile) {
-      setError("Pehle ek leaf photo select karein.");
+      setError("Please select a leaf image first.");
       return;
     }
 
@@ -71,7 +69,7 @@ function App() {
       const data = await predictPlantDisease(selectedFile);
       setResult(data);
     } catch (err) {
-      setError(err.message || "Prediction ke dauran error aaya.");
+      setError(err.message || "An error occurred during prediction.");
     } finally {
       setLoading(false);
     }
@@ -92,7 +90,6 @@ function App() {
 
   return (
     <div className="page">
-      {/* Simple Top Header */}
       <header className="navbar">
         <div className="nav-inner">
           <div>
@@ -121,13 +118,8 @@ function App() {
       <main className="container">
         {activeTab === "detect" && (
           <div>
-            {/* Upload Box */}
             <section className="box">
               <h2>Upload Leaf Image</h2>
-              {/* <p className="muted-text">
-                PlantVillage dataset (38 classes) par trained model se patte ki
-                bimari check karein.
-              </p> */}
 
               <form onSubmit={handleAnalyze} className="upload-form">
                 <div className="file-box">
@@ -159,15 +151,14 @@ function App() {
 
               {loading && (
                 <p className="info-note">
-                  Server model run kar raha hai (agar backend sleep mode me tha
-                  toh pehli baar 30-40 second lag sakte hain)...
+                  Running model inference. This may take 30–40 seconds if the
+                  server is waking up.
                 </p>
               )}
 
               {error && <div className="error-box">{error}</div>}
             </section>
 
-            {/* Prediction Result */}
             {result && (
               <section className="box">
                 <h2>Diagnosis Result</h2>
@@ -191,14 +182,12 @@ function App() {
                   </div>
                 </div>
 
-                {/* Explainable AI: Original vs Grad-CAM Heatmap */}
                 {result.gradcam_image && (
                   <div className="xai-section">
                     <h3>Explainable AI (Grad-CAM Visualization)</h3>
                     <p className="muted-text">
-                      Red aur yellow areas dikhate hain ki model ne disease
-                      predict karte waqt patte ke kis hisse par sabse zyada
-                      focus kiya.
+                      Red and yellow regions highlight the areas of the leaf
+                      that most influenced the model&apos;s prediction.
                     </p>
                     <div className="xai-grid">
                       {previewUrl && (
@@ -229,12 +218,11 @@ function App() {
                   <p className="small-note">Note: {result.score_type}</p>
                 )}
 
-                {/* Uncertainty Warning */}
                 {result.review_required && (
                   <div className="warning-box">
-                    <strong>Manual Review Recommended:</strong> Model ka score
-                    kam hai ya multiple diseases close hain. Confirm karne ke
-                    liye agricultural expert se salah lein.
+                    <strong>Manual Review Recommended:</strong> Model confidence
+                    is low or multiple conditions are closely matched. Consult
+                    an agricultural expert to confirm.
                     {result.review_reasons?.length > 0 && (
                       <ul>
                         {result.review_reasons.map((reason, idx) => (
@@ -245,7 +233,6 @@ function App() {
                   </div>
                 )}
 
-                {/* Disease Guidance from PostgreSQL */}
                 {result.disease_info && (
                   <div className="guidance-section">
                     <h3>Disease Guidance & Management</h3>
@@ -325,7 +312,6 @@ function App() {
                   </div>
                 )}
 
-                {/* Top 3 Predictions Table */}
                 {result.top_predictions?.length > 0 && (
                   <div className="table-section">
                     <h3>Top 3 Model Predictions</h3>
@@ -359,7 +345,7 @@ function App() {
         {activeTab === "history" && (
           <section className="box">
             <div className="history-header">
-              <h2>Recent Scans (PostgreSQL Database)</h2>
+              <h2>Recent Scans</h2>
               <button
                 type="button"
                 className="secondary-btn"
@@ -373,7 +359,7 @@ function App() {
             {historyError && <div className="error-box">{historyError}</div>}
 
             {!historyLoading && !historyError && scans.length === 0 && (
-              <p className="muted-text">Abhi tak koi scan record nahi hai.</p>
+              <p className="muted-text">No scan records found.</p>
             )}
 
             {scans.length > 0 && (
@@ -411,10 +397,6 @@ function App() {
           </section>
         )}
       </main>
-
-      {/* <footer className="footer">
-        AgriCare Minor Project — Academic decision-support prototype only.
-      </footer> */}
     </div>
   );
 }
